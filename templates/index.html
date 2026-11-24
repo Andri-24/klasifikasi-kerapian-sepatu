@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1120">
+  <title>Klasifikasi Kerapian Sepatu</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1120;
+      color: #eef2ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 18px 48px;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(52, 89, 180, .28), transparent 55%),
+        #0b1120;
+    }
+    main { width: min(100%, 980px); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #9daee0;
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    header { margin-bottom: 28px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.45rem); letter-spacing: -.04em; }
+    .subtitle { margin: 9px 0 0; color: #a4afc8; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); gap: 18px; }
+    .card {
+      border: 1px solid #25304a;
+      border-radius: 20px;
+      background: rgba(17, 25, 44, .9);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, .2);
+    }
+    .camera-card { padding: 14px; }
+    .video-frame {
+      position: relative;
+      display: grid;
+      min-height: 280px;
+      max-height: min(72vh, 720px);
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      place-items: center;
+      border: 2px solid #34415d;
+      border-radius: 14px;
+      background: #080d18;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .video-frame video, .video-frame img {
+      width: 100%;
+      height: 100%;
+    }
+    .video-frame video {
+      object-fit: cover;
+    }
+    .video-frame img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .video-frame video { display: none; }
+    .video-frame img { display: none; }
+    .placeholder { padding: 24px; color: #8995b0; text-align: center; }
+    .frame-label {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      background: rgba(7, 12, 24, .72);
+      color: #d7def0;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 13px; }
+    button, .upload-button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border: 1px solid #34415d;
+      border-radius: 11px;
+      background: #19243a;
+      color: #eef2ff;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: filter .16s, transform .16s, background .16s;
+    }
+    button:hover, .upload-button:hover { filter: brightness(1.16); }
+    button:active, .upload-button:active { transform: translateY(1px); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    .primary { border-color: #5273ef; background: #4263df; }
+    .secondary { background: transparent; }
+    .side { display: grid; align-content: start; gap: 16px; }
+    .status-card { padding: 20px; border-color: #17684d; background: linear-gradient(145deg, #102d28, #111b2c); }
+    .status-card.safe { border-color: #17684d; }
+    .status-card.warning { border-color: #c53742; background: linear-gradient(145deg, #401b25, #211827); }
+    .status-title { margin: 0; color: #76e4b7; font-size: 1.04rem; line-height: 1.4; }
+    .warning .status-title { color: #ff858d; }
+    .confidence { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0 7px; color: #b6c0d5; font-size: .82rem; }
+    .confidence strong { color: #fff; }
+    .meter { height: 9px; overflow: hidden; border-radius: 99px; background: #263149; }
+    .meter-fill { width: 0; height: 100%; border-radius: inherit; background: #43d69b; transition: width .25s, background .2s; }
+    .warning .meter-fill { background: #ff626c; }
+    .threshold-card { padding: 18px 20px; }
+    .section-heading { margin: 0 0 8px; font-size: 1rem; }
+    .threshold-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #b7c1d6; font-size: .87rem; }
+    input[type="range"] { width: 100%; accent-color: #718bff; }
+    .threshold-hint, .message { margin: 9px 0 0; color: #8995ad; font-size: .78rem; line-height: 1.55; }
+    .upload-card { padding: 19px 20px; }
+    .upload-card p { margin: 0 0 13px; color: #a5b0c6; font-size: .84rem; line-height: 1.5; }
+    input[type="file"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    .upload-button { width: 100%; border-color: #34415d; background: #19243a; }
+    #uploadName { margin-top: 8px; overflow: hidden; color: #9da9c0; font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+    .message { min-height: 1.2em; color: #f3bb75; }
+    .status-card.warning-pulse { animation: warningPulse .7s ease-in-out infinite alternate; }
+    .video-frame.warning-pulse { animation: warningPulse .7s ease-in-out infinite alternate; }
+    @keyframes warningPulse { from { border-color: #7f202a; box-shadow: 0 0 0 rgba(255, 66, 78, 0); } to { border-color: #ff404d; box-shadow: 0 0 24px rgba(255, 50, 64, .5); } }
+    @media (max-width: 720px) {
+      body { padding: 24px 14px 34px; }
+      header { margin-bottom: 20px; }
+      .layout { grid-template-columns: 1fr; }
+      .video-frame { min-height: 0; aspect-ratio: 4 / 3; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Pemeriksaan visual</p>
+      <h1>Kerapian Sepatu</h1>
+      <p class="subtitle">Arahkan kamera atau unggah foto untuk memeriksa kondisi sepatu.</p>
+    </header>
+
+    <div class="layout">
+      <section class="card camera-card" aria-label="Kamera dan pratinjau gambar">
+        <div class="video-frame" id="videoFrame">
+          <video id="camera" autoplay playsinline muted></video>
+          <img id="preview" alt="Pratinjau foto yang diuji">
+          <div class="placeholder" id="placeholder">Pratinjau kamera atau foto akan tampil di sini.</div>
+          <span class="frame-label" id="frameLabel">KAMERA NONAKTIF</span>
+        </div>
+        <div class="controls">
+          <button class="primary" id="startButton" type="button">Mulai Kamera</button>
+          <button class="secondary" id="stopButton" type="button" disabled>Hentikan</button>
+          <button class="secondary" id="flipButton" type="button">Putar Kamera</button>
+        </div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <aside class="side">
+        <section class="card status-card safe" id="statusCard" aria-live="polite">
+          <p class="eyebrow">Hasil pemeriksaan</p>
+          <h2 class="status-title" id="statusTitle">Menunggu gambar</h2>
+          <div class="confidence">
+            <span>Probabilitas berantakan</span>
+            <strong id="probability">—</strong>
+          </div>
+          <div class="meter" role="progressbar" aria-label="Probabilitas sepatu berantakan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="meter-fill" id="meterFill"></div>
+          </div>
+        </section>
+
+        <section class="card threshold-card">
+          <h2 class="section-heading">Ambang peringatan</h2>
+          <div class="threshold-row">
+            <label for="threshold">Sepatu berantakan pada</label>
+            <strong id="thresholdValue">70%</strong>
+          </div>
+          <input id="threshold" type="range" min="50" max="95" value="70">
+          <p class="threshold-hint">Peringatan aktif saat probabilitas berantakan mencapai atau melewati ambang ini.</p>
+        </section>
+
+        <section class="card upload-card">
+          <h2 class="section-heading">Uji upload foto</h2>
+          <p>Pilih foto sepatu dari perangkat untuk melakukan satu kali pemeriksaan.</p>
+          <label class="upload-button" for="photoInput">Pilih Foto</label>
+          <input id="photoInput" type="file" accept="image/*">
+          <div id="uploadName">Belum ada foto dipilih</div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <canvas id="captureCanvas" width="256" height="256" hidden></canvas>
+  <script>
+    const camera = document.getElementById("camera");
+    const preview = document.getElementById("preview");
+    const placeholder = document.getElementById("placeholder");
+    const frame = document.getElementById("videoFrame");
+    const frameLabel = document.getElementById("frameLabel");
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+    const flipButton = document.getElementById("flipButton");
+    const threshold = document.getElementById("threshold");
+    const thresholdValue = document.getElementById("thresholdValue");
+    const statusCard = document.getElementById("statusCard");
+    const statusTitle = document.getElementById("statusTitle");
+    const probability = document.getElementById("probability");
+    const meter = document.querySelector(".meter");
+    const meterFill = document.getElementById("meterFill");
+    const message = document.getElementById("message");
+    const canvas = document.getElementById("captureCanvas");
+    const context = canvas.getContext("2d");
+    const photoInput = document.getElementById("photoInput");
+    const uploadName = document.getElementById("uploadName");
+
+    let stream = null;
+    let facingMode = "environment";
+    let frameTimer = null;
+    let requestInFlight = false;
+    let audioContext = null;
+    let alarmTimer = null;
+    let isWarning = false;
+    let previewUrl = null;
+
+    function ensureAudioContext() {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioContext = new AudioContextClass();
+      }
+      if (audioContext && audioContext.state === "suspended") audioContext.resume();
+    }
+
+    function beep() {
+      if (!audioContext) return;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.16, audioContext.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.22);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.23);
+    }
+
+    function updateWarning(probabilityValue) {
+      const warning = probabilityValue >= Number(threshold.value) / 100;
+      statusCard.classList.toggle("warning", warning);
+      statusCard.classList.toggle("safe", !warning);
+      frame.classList.toggle("warning-pulse", warning);
+      statusCard.classList.toggle("warning-pulse", warning);
+      statusTitle.textContent = warning
+        ? "PERINGATAN: SEPATU BERANTAKAN!"
+        : "AMAN: SEPATU RAPI";
+
+      if (warning && !isWarning) {
+        if ("vibrate" in navigator) navigator.vibrate([250, 120, 250]);
+        ensureAudioContext();
+        beep();
+        alarmTimer = window.setInterval(beep, 1500);
+      } else if (!warning && isWarning) {
+        if (alarmTimer) window.clearInterval(alarmTimer);
+        alarmTimer = null;
+        if ("vibrate" in navigator) navigator.vibrate(0);
+      }
+      isWarning = warning;
+    }
+
+    function displayResult(result) {
+      const value = Number(result.prob_berantakan);
+      if (!Number.isFinite(value)) throw new Error("Respons model tidak memuat probabilitas yang valid.");
+      const percent = Math.max(0, Math.min(100, value * 100));
+      probability.textContent = percent.toFixed(1) + "%";
+      meterFill.style.width = percent + "%";
+      meter.setAttribute("aria-valuenow", percent.toFixed(1));
+      updateWarning(value);
+    }
+
+    function showError(text) {
+      message.textContent = text;
+    }
+
+    function drawFrameAtModelSize(source, sourceWidth, sourceHeight) {
+      context.drawImage(source, 0, 0, sourceWidth, sourceHeight, 0, 0, 256, 256);
+      return canvas.toDataURL("image/jpeg", 0.82);
+    }
+
+    function readImageAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") resolve(reader.result);
+          else reject(new Error("Foto tidak dapat dibaca sebagai data gambar."));
+        };
+        reader.onerror = () => reject(reader.error || new Error("Foto gagal dibaca."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendImage(imageData) {
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageData })
+      });
+      const result = await response.json();
+      if (!response.ok || result.status !== "success") {
+        throw new Error(result.error || "Pemeriksaan gambar gagal.");
+      }
+      displayResult(result);
+      message.textContent = "";
+    }
+
+    async function analyzeCameraFrame() {
+      if (requestInFlight || camera.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      requestInFlight = true;
+      try {
+        const imageData = drawFrameAtModelSize(camera, camera.videoWidth, camera.videoHeight);
+        await sendImage(imageData);
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        requestInFlight = false;
+      }
+    }
+
+    function stopCamera() {
+      if (frameTimer) window.clearInterval(frameTimer);
+      frameTimer = null;
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = null;
+      camera.srcObject = null;
+      camera.style.display = "none";
+      frameLabel.textContent = preview.style.display === "block" ? "FOTO DIUNGGAH" : "KAMERA NONAKTIF";
+      placeholder.style.display = preview.style.display === "block" ? "none" : "block";
+      startButton.disabled = false;
+      stopButton.disabled = true;
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError("Browser ini tidak mendukung akses kamera. Gunakan HTTPS atau localhost.");
+        return;
+      }
+      ensureAudioContext();
+      message.textContent = "Meminta izin kamera…";
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 480 } }
+        });
+        camera.srcObject = stream;
+        await camera.play();
+        frame.style.aspectRatio = "";
+        preview.style.display = "none";
+        camera.style.display = "block";
+        placeholder.style.display = "none";
+        frameLabel.textContent = facingMode === "environment" ? "KAMERA BELAKANG" : "KAMERA DEPAN";
+        startButton.disabled = true;
+        stopButton.disabled = false;
+        message.textContent = "Kamera aktif. Analisis berjalan otomatis.";
+        frameTimer = window.setInterval(analyzeCameraFrame, 250);
+      } catch (error) {
+        stopCamera();
+        showError("Kamera tidak dapat dibuka: " + error.message);
+      }
+    }
+
+    startButton.addEventListener("click", startCamera);
+    stopButton.addEventListener("click", stopCamera);
+    flipButton.addEventListener("click", async () => {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      if (stream) {
+        stopCamera();
+        await startCamera();
+      } else {
+        frameLabel.textContent = facingMode === "environment" ? "KAMERA BELAKANG" : "KAMERA DEPAN";
+      }
+    });
+
+    threshold.addEventListener("input", () => {
+      thresholdValue.textContent = threshold.value + "%";
+      if (probability.textContent !== "—") {
+        updateWarning(Number(probability.textContent.replace("%", "")) / 100);
+      }
+    });
+
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showError("File yang dipilih bukan gambar.");
+        return;
+      }
+      stopCamera();
+      ensureAudioContext();
+      uploadName.textContent = file.name;
+      message.textContent = "Memproses foto…";
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      image.onload = async () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = objectUrl;
+        preview.src = objectUrl;
+        frame.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+        preview.style.display = "block";
+        camera.style.display = "none";
+        placeholder.style.display = "none";
+        frameLabel.textContent = "FOTO DIUNGGAH";
+        try {
+          await sendImage(await readImageAsDataUrl(file));
+        } catch (error) {
+          showError(error.message);
+        }
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        showError("Foto tidak dapat dibaca.");
+      };
+      image.src = objectUrl;
+    });
+
+    window.addEventListener("beforeunload", () => {
+      stopCamera();
+      if (alarmTimer) window.clearInterval(alarmTimer);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    });
+  </script>
+</body>
+</html>
