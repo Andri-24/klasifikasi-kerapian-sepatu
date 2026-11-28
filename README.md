@@ -22,13 +22,27 @@ Struktur utama proyek:
 
 ```text
 .
-├── app.py
-├── requirements.txt
+├── dataset/
+│   ├── ekstraksi_fitur_sepatu_v1.csv  (opsional)
+│   └── ekstraksi_fitur_sepatu_v2.csv  (opsional)
 ├── model/
+│   ├── model_sepatu_baseline_v1.pkl   (hasil pelatihan)
+│   ├── model_sepatu_tuned_v2.pkl      (hasil pelatihan)
 │   └── model_sepatu_selected_v3.pkl
-└── templates/
-    └── index.html
+├── templates/
+│   └── index.html
+├── training/
+│   ├── 01_ekstraksi_fitur.py
+│   ├── 02_train_model_1_baseline.py
+│   ├── 03_train_model_2_tuning.py
+│   └── 04_train_model_3_selection.py
+├── .gitignore
+├── app.py
+├── README.md
+├── requirements.txt
 ```
+
+File CSV dan model baseline/tuned merupakan file opsional/hasil pelatihan dan tidak disertakan sebagai file kosong. Skrip di `training/` disiapkan sebagai placeholder kosong untuk diisi sendiri.
 
 ## Instalasi dan menjalankan
 
