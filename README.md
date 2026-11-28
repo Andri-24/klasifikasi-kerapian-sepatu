@@ -10,6 +10,47 @@ Aplikasi web berbasis Flask untuk mengklasifikasikan gambar sepatu menjadi **rap
 - Peringatan visual, bunyi, dan getaran saat probabilitas berantakan mencapai ambang.
 - Antarmuka responsif untuk desktop dan ponsel.
 
+## Ringkasan data gambar
+
+Dataset yang terkumpul berisi **213 gambar sepatu**, terdiri dari 109 gambar sepatu rapi dan 104 gambar sepatu berantakan. Data dibagi ke dalam tujuh kelompok dengan rincian berikut:
+
+| Kelompok | Sepatu rapi | Sepatu berantakan | Subtotal |
+| --- | ---: | ---: | ---: |
+| Kelompok 1 | 19 | 14 | 33 |
+| Kelompok 2 | 15 | 15 | 30 |
+| Kelompok 3 | 15 | 15 | 30 |
+| Kelompok 4 | 15 | 15 | 30 |
+| Kelompok 5 | 15 | 15 | 30 |
+| Kelompok 6 | 15 | 15 | 30 |
+| Kelompok 7 | 15 | 15 | 30 |
+| **Total** | **109** | **104** | **213** |
+
+## Fitur yang digunakan setiap model
+
+| Model | Jumlah fitur yang digunakan classifier | Rincian |
+| --- | ---: | --- |
+| Model 1 Baseline (SVM RBF) | 16 | 9 fitur warna RGB dan 7 fitur GLCM satu jarak |
+| Model 2 Tuned (MLP Neural Net) | 37 | Semua fitur warna RGB/HSV, GLCM jarak 1 dan 4, serta fitur tepi |
+| Model 3 Selected (Ensemble SVM + MLP) | 22 | Dipilih oleh RFE (Random Forest) dari 37 fitur; pipeline menerima 37 fitur lalu selector meneruskan 22 fitur ke classifier |
+
+### Model 1 Baseline — 16 fitur
+
+- **RGB (9):** `R_mean`, `R_std`, `R_skew`, `G_mean`, `G_std`, `G_skew`, `B_mean`, `B_std`, `B_skew`.
+- **GLCM (7):** `contrast`, `energy`, `correlation`, `entropy`, `homogeneity`, `dissimilarity`, `ASM`.
+
+### Model 2 Tuned — 37 fitur
+
+- **RGB dan HSV (18):** `R_mean`, `R_std`, `R_skew`, `G_mean`, `G_std`, `G_skew`, `B_mean`, `B_std`, `B_skew`, `H_mean`, `H_std`, `H_skew`, `S_mean`, `S_std`, `S_skew`, `V_mean`, `V_std`, `V_skew`.
+- **GLCM jarak 1 (7):** `contrast_d1`, `dissimilarity_d1`, `homogeneity_d1`, `ASM_d1`, `energy_d1`, `correlation_d1`, `entropy_d1`.
+- **GLCM jarak 4 (7):** `contrast_d4`, `dissimilarity_d4`, `homogeneity_d4`, `ASM_d4`, `energy_d4`, `correlation_d4`, `entropy_d4`.
+- **Tepi dan gradien (5):** `edge_density_total`, `edge_center_ratio`, `edge_orientation_entropy`, `gradient_mag_mean`, `gradient_mag_std`.
+
+### Model 3 Selected — 22 fitur terpilih
+
+Model 3 memakai fitur berikut setelah seleksi RFE:
+
+`R_mean`, `R_std`, `R_skew`, `G_mean`, `G_std`, `B_mean`, `B_skew`, `H_mean`, `H_std`, `H_skew`, `S_mean`, `S_std`, `S_skew`, `V_mean`, `V_std`, `V_skew`, `ASM_d1`, `correlation_d1`, `dissimilarity_d4`, `correlation_d4`, `edge_density_total`, `edge_center_ratio`.
+
 ## Persiapan
 
 Pastikan Python sudah terpasang. Letakkan file model pada lokasi berikut:
